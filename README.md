@@ -16,6 +16,7 @@ An interactive data visualization dashboard for exploring cybersecurity informat
 
 ## Table of Contents
 
+- [Dataset](#dataset)
 - [Overview](#overview)
 - [Features](#features)
 - [Core Application Structure](#core-application-structure)
@@ -26,6 +27,15 @@ An interactive data visualization dashboard for exploring cybersecurity informat
 - [Architecture](#architecture)
 - [Development Notes](#development-notes)
 - [Ideas For Future Work](#ideas-for-future-work)
+
+---
+
+## Dataset
+
+- Survey on cybersecurity education and awareness
+- Sweden, Jönköping University. Kävrestad, Fallatah et al. (2023)
+- 2252 respondents from Sweden.
+- Questions include multiple-choice, Likert scale ratings, rankings, and freetext
 
 ---
 
