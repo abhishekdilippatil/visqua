@@ -1,0 +1,20 @@
+# Dependencies (install with: npm install)
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Third-party survey data — NOT redistributed (see DATA_PROVENANCE.md).
+# The original dataset must never be committed to this public repository.
+# Only the synthetic demo file src/data/Cleaned_data_trimmed.csv is tracked.
+src/data/raw_data*
+src/data/*.xlsx
+src/data/*.sav
+src/data/*.docx
+src/data/*_metadata*.json
