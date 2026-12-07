@@ -1,0 +1,30 @@
+VisQuA — Visual Questionnaire Analytics
+Copyright 2026 Daniel Cristianindra Radianto, Theresa Johanna Genßler,
+Ramakrishnareddy Parvatareddy, Abhishek Dilip Patil
+
+This product includes software developed by third parties:
+
+  * D3.js (https://d3js.org)
+    ISC License — Copyright 2010-2023 Mike Bostock
+
+  * zero-md (https://github.com/zerodevx/zero-md)
+    MIT License — Copyright 2019 Jason Lee
+
+  * lite-server (https://github.com/johnpapa/lite-server)
+    MIT License — Copyright John Papa and contributors
+
+
+DATA NOTICE
+-----------
+The original survey dataset used during the university project
+("Survey on cybersecurity education and awareness", Jönköping University,
+Kävrestad, Fallatah et al., 2023) is the property of its authors and rights
+holders. It is NOT included in this repository and is NOT licensed under the
+Apache-2.0 license. Any use of that dataset is governed by the terms of the
+dataset provider (and any applicable data use agreement).
+
+The file src/data/Cleaned_data_trimmed.csv is SYNTHETIC demo data included in
+the repository. It contains no real survey responses and is provided solely so
+the dashboard can be run and evaluated.
+
+See DATA_PROVENANCE.md for details.

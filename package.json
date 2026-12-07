@@ -1,0 +1,24 @@
+{
+  "name": "visqua",
+  "version": "1.0.0",
+  "description": "Interactive D3.js dashboard for exploring survey data on cybersecurity information preferences. Includes a synthetic demo dataset.",
+  "main": "src/index.html",
+  "scripts": {
+    "start": "lite-server",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abhishekdilippatil/visqua.git"
+  },
+  "keywords": [],
+  "author": "VisQuA contributors",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "d3": "^7.9.0",
+    "zero-md": "^3.1.7"
+  },
+  "devDependencies": {
+    "lite-server": "^2.6.1"
+  }
+}
