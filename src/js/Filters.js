@@ -20,10 +20,10 @@ Responsibilities:
 // ============================================================================
 // COLUMN REFERENCES
 // ============================================================================
-const AGE_GROUP_COLUMN = "DEM2";
+const AGE_GROUP_COLUMN = "DEM1";
 const GENDER_COLUMN = "Gender";
-const VICTIM_COLUMN = "DEM8";
-const PROFESSION_COLUMN = "DEM6_SE";
+const VICTIM_COLUMN = "DEM3";
+const PROFESSION_COLUMN = "DEM2";
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -216,10 +216,10 @@ function drawMultiSelectBarChart({
     previewRows = DM.getRowsForDemographic("genders") || [];
   }
   if (columnName === VICTIM_COLUMN) {
-    previewRows = DM.getRowsForDemographic("dem8") || [];
+    previewRows = DM.getRowsForDemographic("dem3") || [];
   }
   if (columnName === PROFESSION_COLUMN) {
-    previewRows = DM.getRowsForDemographic("dem6se") || [];
+    previewRows = DM.getRowsForDemographic("dem2") || [];
   }
 
   const chartData = getCategoryCounts(columnName, previewRows);
@@ -338,13 +338,13 @@ function drawVictimBarChart() {
   drawMultiSelectBarChart({
     containerId: "victim-filter",
     columnName: VICTIM_COLUMN,
-    selectedValues: DM.demographic?.dem8 || [],
+    selectedValues: DM.demographic?.dem3 || [],
     onToggleValue: victimValue => {
-      const nextSelectedValues = new Set(DM.demographic?.dem8 || []);
+      const nextSelectedValues = new Set(DM.demographic?.dem3 || []);
       if (nextSelectedValues.has(victimValue)) nextSelectedValues.delete(victimValue);
       else nextSelectedValues.add(victimValue);
 
-      DM.setDemFilter("dem8", Array.from(nextSelectedValues), "filters_dem8");
+      DM.setDemFilter("dem3", Array.from(nextSelectedValues), "filters_dem3");
     },
     heightFallback: 120
   });
@@ -354,13 +354,13 @@ function drawProfessionBarChart() {
   drawMultiSelectBarChart({
     containerId: "profession-filter",
     columnName: PROFESSION_COLUMN,
-    selectedValues: DM.demographic?.dem6se || [],
+    selectedValues: DM.demographic?.dem2 || [],
     onToggleValue: professionValue => {
-      const nextSelectedValues = new Set(DM.demographic?.dem6se || []);
+      const nextSelectedValues = new Set(DM.demographic?.dem2 || []);
       if (nextSelectedValues.has(professionValue)) nextSelectedValues.delete(professionValue);
       else nextSelectedValues.add(professionValue);
 
-      DM.setDemFilter("dem6se", Array.from(nextSelectedValues), "filters_dem6se");
+      DM.setDemFilter("dem2", Array.from(nextSelectedValues), "filters_dem2");
     },
     heightFallback: 160,
     rotateXTicks: true,

@@ -42,10 +42,10 @@ export const DM = {
   // DEMOGRAPHIC FILTERS
   // ==========================================================================
   demographic: {
-    ageGroup: null,   // DEM2
+    ageGroup: null,   // DEM1
     genders: [],      // Gender
-    dem8: [],         // DEM8
-    dem6se: []        // DEM6_SE (profession)
+    dem3: [],         // DEM3
+    dem2: []          // DEM2 (profession)
   },
 
   // Guard against recursive event loops
@@ -149,8 +149,8 @@ export const DM = {
 
     this.demographic.ageGroup = null;
     this.demographic.genders = [];
-    this.demographic.dem8 = [];
-    this.demographic.dem6se = [];
+    this.demographic.dem3 = [];
+    this.demographic.dem2 = [];
 
     this.source = source;
 
@@ -168,8 +168,8 @@ export const DM = {
 
     Example:
       DM.setFilter({ kind: "matrix_cell", ... }, "matrix")
-      DM.setFilter({ kind: "q9_minutes", ... }, "trellis")
-      DM.setFilter({ kind: "q5_ranked", ... }, "radial")
+      DM.setFilter({ kind: "q5_minutes", ... }, "trellis")
+      DM.setFilter({ kind: "q4_ranked", ... }, "radial")
 
     Only one filter per source is stored.
     Different sources are combined together with AND logic.
@@ -233,20 +233,20 @@ export const DM = {
     const demo = {
       ageGroup: this.demographic?.ageGroup ?? null,
       genders: Array.isArray(this.demographic?.genders) ? [...this.demographic.genders] : [],
-      dem8: Array.isArray(this.demographic?.dem8) ? [...this.demographic.dem8] : [],
-      dem6se: Array.isArray(this.demographic?.dem6se) ? [...this.demographic.dem6se] : []
+      dem3: Array.isArray(this.demographic?.dem3) ? [...this.demographic.dem3] : [],
+      dem2: Array.isArray(this.demographic?.dem2) ? [...this.demographic.dem2] : []
     };
 
     if (excludeKey === "ageGroup") demo.ageGroup = null;
     if (excludeKey === "genders") demo.genders = [];
-    if (excludeKey === "dem8") demo.dem8 = [];
-    if (excludeKey === "dem6se") demo.dem6se = [];
+    if (excludeKey === "dem3") demo.dem3 = [];
+    if (excludeKey === "dem2") demo.dem2 = [];
 
     let rows = this.baseRows;
 
     if (demo?.ageGroup) {
       const chosen = String(demo.ageGroup).trim();
-      rows = rows.filter(r => String(r["DEM2"] ?? "").trim() === chosen);
+      rows = rows.filter(r => String(r["DEM1"] ?? "").trim() === chosen);
     }
 
     if (demo?.genders?.length) {
@@ -254,14 +254,14 @@ export const DM = {
       rows = rows.filter(r => chosen.has(String(r["Gender"] ?? "").trim()));
     }
 
-    if (demo?.dem8?.length) {
-      const chosen = new Set(demo.dem8.map(s => String(s).trim()));
-      rows = rows.filter(r => chosen.has(String(r["DEM8"] ?? "").trim()));
+    if (demo?.dem3?.length) {
+      const chosen = new Set(demo.dem3.map(s => String(s).trim()));
+      rows = rows.filter(r => chosen.has(String(r["DEM3"] ?? "").trim()));
     }
 
-    if (demo?.dem6se?.length) {
-      const chosen = new Set(demo.dem6se.map(s => String(s).trim()));
-      rows = rows.filter(r => chosen.has(String(r["DEM6_SE"] ?? "").trim()));
+    if (demo?.dem2?.length) {
+      const chosen = new Set(demo.dem2.map(s => String(s).trim()));
+      rows = rows.filter(r => chosen.has(String(r["DEM2"] ?? "").trim()));
     }
 
     return rows;
@@ -291,14 +291,14 @@ export const DM = {
       rows = rows.filter(r => chosen.has(String(r["Gender"] ?? "").trim()));
     }
 
-    if (this.demographic?.dem8?.length) {
-      const chosen = new Set(this.demographic.dem8.map(s => String(s).trim()));
-      rows = rows.filter(r => chosen.has(String(r["DEM8"] ?? "").trim()));
+    if (this.demographic?.dem3?.length) {
+      const chosen = new Set(this.demographic.dem3.map(s => String(s).trim()));
+      rows = rows.filter(r => chosen.has(String(r["DEM3"] ?? "").trim()));
     }
 
-    if (this.demographic?.dem6se?.length) {
-      const chosen = new Set(this.demographic.dem6se.map(s => String(s).trim()));
-      rows = rows.filter(r => chosen.has(String(r["DEM6_SE"] ?? "").trim()));
+    if (this.demographic?.dem2?.length) {
+      const chosen = new Set(this.demographic.dem2.map(s => String(s).trim()));
+      rows = rows.filter(r => chosen.has(String(r["DEM2"] ?? "").trim()));
     }
 
     // ------------------------------------------------------------------------
@@ -339,20 +339,20 @@ export const DM = {
 
       // Matrix cell filter
       if (filter.kind === "matrix_cell") {
-        const { q1, q5, rank } = filter;
+        const { q1, q4, rank } = filter;
 
         out = out.filter(r => {
           const okQ1 = isYes(r[q1]);
-          const rv = rankValue(r[q5]);
-          const okQ5 = rank ? rv === rank : rv !== null;
-          return okQ1 && okQ5;
+          const rv = rankValue(r[q4]);
+          const okQ4 = rank ? rv === rank : rv !== null;
+          return okQ1 && okQ4;
         });
         continue;
       }
 
       // Radial parent bar filter
       // Supports either a single rank or a list of ranks.
-      if (filter.kind === "q5_ranked") {
+      if (filter.kind === "q4_ranked") {
         const allowedRanks = Array.isArray(filter.ranks) && filter.ranks.length
           ? new Set(filter.ranks.map(v => +v).filter(Number.isFinite))
           : null;
@@ -368,11 +368,11 @@ export const DM = {
       }
 
       // Radial stacked segment filter
-      // This keeps the clicked Q1x2 column, the appreciation band and,
-      // optionally, the parent Q5 group together.
-      if (filter.kind === "q1x2_rated") {
-        const allowedQ5Ranks = Array.isArray(filter.q5Ranks) && filter.q5Ranks.length
-          ? new Set(filter.q5Ranks.map(v => +v).filter(Number.isFinite))
+      // This keeps the clicked Q2 column, the appreciation band and,
+      // optionally, the parent Q4 group together.
+      if (filter.kind === "q2_rated") {
+        const allowedQ4Ranks = Array.isArray(filter.q4Ranks) && filter.q4Ranks.length
+          ? new Set(filter.q4Ranks.map(v => +v).filter(Number.isFinite))
           : null;
 
         out = out.filter(r => {
@@ -386,13 +386,13 @@ export const DM = {
             if (level === "high" && !(v >= 5 && v <= 6)) return false;
           }
 
-          if (filter.q5Col) {
-            const rv = rankValue(r[filter.q5Col]);
+          if (filter.q4Col) {
+            const rv = rankValue(r[filter.q4Col]);
             if (rv == null) return false;
 
-            if (allowedQ5Ranks) {
-              if (!allowedQ5Ranks.has(rv)) return false;
-            } else if (filter.q5Rank != null && rv !== +filter.q5Rank) {
+            if (allowedQ4Ranks) {
+              if (!allowedQ4Ranks.has(rv)) return false;
+            } else if (filter.q4Rank != null && rv !== +filter.q4Rank) {
               return false;
             }
           }
@@ -402,8 +402,8 @@ export const DM = {
         continue;
       }
 
-      // Trellis Q5 filter
-      if (filter.kind === "q5_trellis") {
+      // Trellis Q4 filter
+      if (filter.kind === "q4_trellis") {
         const col = filter.col;
         const wantedRank = filter.rank ?? null;
         const alsoRequireQ1 = filter.alsoRequireQ1 || null;
@@ -421,10 +421,10 @@ export const DM = {
         continue;
       }
 
-      // Trellis Q9 (minutes) filter
-      if (filter.kind === "q9_minutes") {
+      // Trellis Q5 (minutes) filter
+      if (filter.kind === "q5_minutes") {
         const wanted = String(filter.value ?? "").trim();
-        out = out.filter(r => String(r["Q9"] ?? "").trim() === wanted);
+        out = out.filter(r => String(r["Q5"] ?? "").trim() === wanted);
         continue;
       }
     }

@@ -13,18 +13,18 @@ const CONFIG= Object.freeze({
     ],
     GRID_COLUMNS: 1,
     MARGINS: {top: 5, right: 5, bottom: 35, left: 30},
-    XLABEL: {"Q5_1" : "phyle",
-        "Q5_2" : "digle",
-        "Q5_3" : "email",
-        "Q5_4" : "selfd",
-        "Q5_5" : "dbook",
-        "Q5_6" : "games",
-        "Q5_7" : "simul",
-        "Q5_8" : "dtips",
-        "Q5_9" : "broch",
-        "Q5_10" : "ptips",
-        "Q5_11" : "pcast",
-        "Q5_12" : "other"}
+    XLABEL: {"Q4_1" : "C1",
+        "Q4_2" : "C2",
+        "Q4_3" : "C3",
+        "Q4_4" : "C4",
+        "Q4_5" : "C5",
+        "Q4_6" : "C6",
+        "Q4_7" : "C7",
+        "Q4_8" : "C8",
+        "Q4_9" : "C9",
+        "Q4_10" : "C10",
+        "Q4_11" : "C11",
+        "Q4_12" : "C12"}
 });
 
 const tooltip = d3.select("#tooltip");
@@ -65,11 +65,11 @@ window.addEventListener("resize", renderFromDM);
 // ============================================================================
 
 function groupByTimeCategory(rows) {
-    return d3.group(rows, d => d["Q9"]);
+    return d3.group(rows, d => d["Q5"]);
 }
 
 function extractInformationChannels(columnHeaders) {
-    return columnHeaders.filter(c => /^Q5_\d+$/.test(c));
+    return columnHeaders.filter(c => /^Q4_\d+$/.test(c));
 }
 
 function computeRankCounts(rows, informationChannels) {
@@ -196,7 +196,7 @@ function prepareTrellisPanels(context, plotData) {
                 // check selection from the STACK (not DM.filter)
                 const active = DM.getFilterBySource(SRC);
                 const isCurrentlySelected =
-                    active?.kind === "q9_minutes" &&
+                    active?.kind === "q5_minutes" &&
                     active?.value === timeCategory.time;
 
                 if (isCurrentlySelected) {
@@ -204,7 +204,7 @@ function prepareTrellisPanels(context, plotData) {
                     DM.clearFilterSource(SRC);
                 } else {
                     // apply / replace only trellis filter in the stack
-                    DM.setFilter({ kind: "q9_minutes", value: timeCategory.time }, SRC);
+                    DM.setFilter({ kind: "q5_minutes", value: timeCategory.time }, SRC);
                 }
             });
 
@@ -318,9 +318,9 @@ function drawLollipop(g, data, scales, offset, context) {
         .on("click", (event, d) => {
             reorderLollipops(event, d.key, context);
             /* const rankNum = +String(d.key).replace("rank", ""); // rank1 -> 1, rank2 -> 2, ...
-             const q1match = q5ToQ1(d.option);
+             const q1match = q4ToQ1(d.option);
              DM.setFilter(
-             { kind: "q5_trellis", col: d.option, rank: rankNum, alsoRequireQ1: q1match},
+             { kind: "q4_trellis", col: d.option, rank: rankNum, alsoRequireQ1: q1match},
              "trellis"
            );*/
           });

@@ -1,35 +1,35 @@
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 import { DM } from "./DataManager.js";
 
-const Q1X2_COLS = ["Q1x2_1","Q1x2_2","Q1x2_3","Q1x2_4","Q1x2_5","Q1x2_6","Q1x2_7","Q1x2_8","Q1x2_9","Q1x2_10","Q1x2_11","Q1x2_12","Q1x2_13"];
-const Q5_COLS = ["Q5_1","Q5_2","Q5_3","Q5_4","Q5_5","Q5_6","Q5_7","Q5_8","Q5_9","Q5_10","Q5_11","Q5_12"];
+const Q2_COLS = ["Q2_1","Q2_2","Q2_3","Q2_4","Q2_5","Q2_6","Q2_7","Q2_8","Q2_9","Q2_10","Q2_11","Q2_12","Q2_13"];
+const Q4_COLS = ["Q4_1","Q4_2","Q4_3","Q4_4","Q4_5","Q4_6","Q4_7","Q4_8","Q4_9","Q4_10","Q4_11","Q4_12"];
 
 const SHORT_LABELS = {
-  Q1x2_1: "digle",
-  Q1x2_2: "phyle",
-  Q1x2_3: "email",
-  Q1x2_4: "selfd",
-  Q1x2_5: "dbook",
-  Q1x2_6: "bbook",
-  Q1x2_7: "games",
-  Q1x2_8: "simul",
-  Q1x2_9: "dtips",
-  Q1x2_10: "broch",
-  Q1x2_11: "ptips",
-  Q1x2_12: "pcast",
-  Q1x2_13: "other",
-  Q5_1: "phyle",
-  Q5_2: "digle",
-  Q5_3: "email",
-  Q5_4: "selfd",
-  Q5_5: "dbook",
-  Q5_6: "games",
-  Q5_7: "simul",
-  Q5_8: "dtips",
-  Q5_9: "broch",
-  Q5_10: "ptips",
-  Q5_11: "pcast",
-  Q5_12: "other"
+  Q2_1: "C1",
+  Q2_2: "C2",
+  Q2_3: "C3",
+  Q2_4: "C4",
+  Q2_5: "C5",
+  Q2_6: "C6",
+  Q2_7: "C7",
+  Q2_8: "C8",
+  Q2_9: "C9",
+  Q2_10: "C10",
+  Q2_11: "C11",
+  Q2_12: "C12",
+  Q2_13: "Other",
+  Q4_1: "C1",
+  Q4_2: "C2",
+  Q4_3: "C3",
+  Q4_4: "C4",
+  Q4_5: "C5",
+  Q4_6: "C6",
+  Q4_7: "C7",
+  Q4_8: "C8",
+  Q4_9: "C9",
+  Q4_10: "C10",
+  Q4_11: "C11",
+  Q4_12: "C12"
 };
 
 const APPRECIATION_CONFIG = [
@@ -38,7 +38,7 @@ const APPRECIATION_CONFIG = [
   { key: "High", label: "High (5-6)", range: [5, 6] }
 ];
 
-const Q5_ORDER = ["Q5_2", "Q5_1", "Q5_3", "Q5_4", "Q5_5", "Q5_6", "Q5_7", "Q5_8", "Q5_9", "Q5_10", "Q5_11", "Q5_12"];
+const Q4_ORDER = ["Q4_1", "Q4_2", "Q4_3", "Q4_4", "Q4_5", "Q4_6", "Q4_7", "Q4_8", "Q4_9", "Q4_10", "Q4_11", "Q4_12"];
 
 // Filter key for this chart
 const RADIAL_SOURCE = "radial";
@@ -49,20 +49,21 @@ const tooltip = d3.select("#tooltip");
 let activeAppreciationLevels = [];
 function getColorById(columnId) {
   const label = SHORT_LABELS[columnId];
+  const normalizedLabel = String(label ?? "").toLowerCase();
 
-  if (label === "digle") return "#e11d48";
-  if (label === "phyle") return "#2563eb";
-  if (label === "email") return "#facc15";
-  if (label === "selfd") return "#22c55e";
-  if (label === "dbook") return "#a855f7";
-  if (label === "bbook") return "#f97316";
-  if (label === "games") return "#78350f";
-  if (label === "simul") return "#64748b";
-  if (label === "dtips") return "#ec4899";
-  if (label === "broch") return "#fb923c";
-  if (label === "ptips") return "#BE9904";
-  if (label === "pcast") return "#06b6d4";
-  if (label === "other") return "#d9f99d";
+  if (normalizedLabel === "other") return "#d9f99d";
+  if (label === "C1") return "#e11d48";
+  if (label === "C2") return "#2563eb";
+  if (label === "C3") return "#facc15";
+  if (label === "C4") return "#22c55e";
+  if (label === "C5") return "#a855f7";
+  if (label === "C6") return "#f97316";
+  if (label === "C7") return "#78350f";
+  if (label === "C8") return "#64748b";
+  if (label === "C9") return "#ec4899";
+  if (label === "C10") return "#fb923c";
+  if (label === "C11") return "#BE9904";
+  if (label === "C12") return "#06b6d4";
   return "#cbd5e1";
 }
 let globalMaxCorr = null;
@@ -76,8 +77,8 @@ function getActiveParentId() {
   const filter = getRadialFilter();
   if (!filter) return null;
 
-  if (filter.kind === "q5_ranked") return filter.col || null;
-  if (filter.kind === "q1x2_rated") return filter.q5Col || null;
+  if (filter.kind === "q4_ranked") return filter.col || null;
+  if (filter.kind === "q2_rated") return filter.q4Col || null;
 
   return null;
 }
@@ -87,9 +88,9 @@ function getActiveParentId() {
 // Check selected stack
 function isSelectedStackSegment(d, level) {
   const filter = getRadialFilter();
-  if (!filter || filter.kind !== "q1x2_rated") return false;
+  if (!filter || filter.kind !== "q2_rated") return false;
 
-  return filter.q5Col === d.parentId &&
+  return filter.q4Col === d.parentId &&
          filter.col === d.q1Id &&
          String(filter.level || "").toLowerCase() === String(level || "").toLowerCase();
 }
@@ -99,12 +100,12 @@ function toggleParentFilter(parentId) {
   const active = getRadialFilter();
 
   const nextFilter = {
-    kind: "q5_ranked",
+    kind: "q4_ranked",
     col: parentId,
     ranks: [1, 2, 3]
   };
 
-  const isSame = active?.kind === "q5_ranked" &&
+  const isSame = active?.kind === "q4_ranked" &&
     active?.col === parentId &&
     Array.isArray(active?.ranks) &&
     active.ranks.join(",") === "1,2,3";
@@ -121,16 +122,16 @@ function toggleStackFilter(d, level) {
   const active = getRadialFilter();
 
   const nextFilter = {
-    kind: "q1x2_rated",
+    kind: "q2_rated",
     col: d.q1Id,
     level: String(level || "").toLowerCase(),
-    q5Col: d.parentId,
-    q5Ranks: [1, 2, 3]
+    q4Col: d.parentId,
+    q4Ranks: [1, 2, 3]
   };
 
-  const isSame = active?.kind === "q1x2_rated" &&
+  const isSame = active?.kind === "q2_rated" &&
     active?.col === nextFilter.col &&
-    active?.q5Col === nextFilter.q5Col &&
+    active?.q4Col === nextFilter.q4Col &&
     String(active?.level || "").toLowerCase() === nextFilter.level;
 
   if (isSame) {
@@ -180,7 +181,7 @@ function hideTooltip() {
 function processPreferredAndAppreciated(header, dataRows) {
 const seen = new Set();
 
-  let results = Q5_ORDER.map(id => ({
+  let results = Q4_ORDER.map(id => ({
     id,
     label: SHORT_LABELS[id] || id,
     mass: 0,
@@ -192,14 +193,14 @@ const seen = new Set();
     if (seen.has(uid)) return;
     seen.add(uid);
 
-    Q5_ORDER.forEach((q5Id, idx) => {
+    Q4_ORDER.forEach((q4Id, idx) => {
       // Check if respondent choose the media
-      if (["1", "2", "3"].includes(String(row[q5Id]))) {
+      if (["1", "2", "3"].includes(String(row[q4Id]))) {
         results[idx].mass++;
 
-        // 2. Proses Q1x2 (Perceived/Appreciated)
-        Q1X2_COLS.forEach(q1Id => {
-          // Find if Q1x2 media is in correlation with Q5
+        // 2. Process Q2 (Appreciated)
+        Q2_COLS.forEach(q1Id => {
+          // Find if Q2 media is in correlation with Q4
           let corrObj = results[idx].correlations.find(c => c.q1Id === q1Id);
 
           if (!corrObj) {
@@ -253,12 +254,12 @@ export function buildParallelTopRight(header, dataRows) {
     .style("pointer-events", "none")
     .on("click", (e) => { if(e.target.tagName === "svg") DM.clearFilterSource(RADIAL_SOURCE); });
 
-  // Q5 Scale
-  const hScaleQ5 = d3.scaleLinear()
+  // Q4 Scale
+  const hScaleQ4 = d3.scaleLinear()
     .domain([0, d3.max(processedData, d => d.mass) || 1])
     .range([0, (vH / 2) - 80]);
 
-  const boxMap = new Map(processedData.map(d => [d.id, { h: hScaleQ5(d.mass) }]));
+  const boxMap = new Map(processedData.map(d => [d.id, { h: hScaleQ4(d.mass) }]));
 
   // call chart
   drawBarCharts(svg, processedData, boxMap, header, DM.baseRows.length, activeParentId, dims);
@@ -269,7 +270,7 @@ function drawBarCharts(svg, data, boxMap, header, totalN, activeParentId, dims) 
   const anchorY = dims.height / 2;
   const gap = 25;
 
-  // Q1x2 scale
+  // Q2 scale
   const ySub = d3.scaleLinear()
     .domain([0, globalMaxCorr])
     .range([0, (dims.height / 2) - 80]);
@@ -300,7 +301,7 @@ function drawBarCharts(svg, data, boxMap, header, totalN, activeParentId, dims) 
       .style("opacity", isThisActive ? 1 : 0.2)
       .text(d.label.toLowerCase());
 
-    // 2. Q1x2 (Growing upward)
+    // 2. Q2 (Growing upward)
     d.correlations.forEach((corr, i) => {
       const stepW = barW / d.correlations.length;
       let currY = anchorY - gap;
@@ -351,11 +352,11 @@ function drawBarCharts(svg, data, boxMap, header, totalN, activeParentId, dims) 
       });
     });
 
-    // 3. Q5 (Growing to bottom)
-    const hQ5 = boxMap.get(d.id)?.h || 0;
+    // 3. Q4 (Growing to bottom)
+    const hQ4 = boxMap.get(d.id)?.h || 0;
     g.append("rect")
       .attr("x", xPos).attr("y", anchorY + gap)
-      .attr("width", barW - 1).attr("height", hQ5)
+      .attr("width", barW - 1).attr("height", hQ4)
       .attr("fill", getColorById(d.id))
       .style("opacity", isThisActive ? 1 : 0.1)
       .style("cursor", "pointer")
@@ -375,8 +376,8 @@ function drawBarCharts(svg, data, boxMap, header, totalN, activeParentId, dims) 
   });
 }
 
-// Update Q1x2 when filter clicked
-function updateQ1x2(w) {
+// Update Q2 when filter clicked
+function updateQ2(w) {
     d3.selectAll(".bar-group").transition().duration(500);
 }
 

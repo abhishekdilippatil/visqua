@@ -6,36 +6,36 @@ const tooltip = d3.select("#tooltip");
 // Column identification patterns
 const COLUMN_PATTERNS = {
   Q1: /^Q1_(1[0-3]|[1-9])$/,
-  Q2: /^Q2_\d+$/,
-  Q5: /^Q5_(1[0-2]|[1-9])$/
+  Q3: /^Q3_\d+$/,
+  Q4: /^Q4_(1[0-2]|[1-9])$/
 };
 
-// Short labels for Q1 and Q5
+// Short labels for Q1 and Q4
 const SHORT_LABELS = {
-  Q1_1: "digle",
-  Q1_2: "phyle",
-  Q1_3: "email",
-  Q1_4: "selfd",
-  Q1_5: "dbook",
-  Q1_7: "games",
-  Q1_8: "simul",
-  Q1_9: "dtips",
-  Q1_10: "broch",
-  Q1_11: "ptips",
-  Q1_12: "pcast",
-  Q1_13: "other",
-  Q5_1: "phyle",
-  Q5_2: "digle",
-  Q5_3: "email",
-  Q5_4: "selfd",
-  Q5_5: "dbook",
-  Q5_6: "games",
-  Q5_7: "simul",
-  Q5_8: "dtips",
-  Q5_9: "broch",
-  Q5_10: "ptips",
-  Q5_11: "pcast",
-  Q5_12: "other"
+  Q1_1: "C1",
+  Q1_2: "C2",
+  Q1_3: "C3",
+  Q1_4: "C4",
+  Q1_5: "C5",
+  Q1_7: "C6",
+  Q1_8: "C7",
+  Q1_9: "C8",
+  Q1_10: "C9",
+  Q1_11: "C10",
+  Q1_12: "C11",
+  Q1_13: "Other",
+  Q4_1: "C1",
+  Q4_2: "C2",
+  Q4_3: "C3",
+  Q4_4: "C4",
+  Q4_5: "C5",
+  Q4_6: "C6",
+  Q4_7: "C7",
+  Q4_8: "C8",
+  Q4_9: "C9",
+  Q4_10: "C10",
+  Q4_11: "C11",
+  Q4_12: "C12"
 };
 
 // Global state
@@ -43,10 +43,10 @@ let globalHeader = null;
 let globalRows = [];
 let labelRows = [];
 let Q1_COLS = [];
-let Q2_COLS = [];
-let Q5_COLS = [];
+let Q3_COLS = [];
+let Q4_COLS = [];
 let selection = null;
-let radialQ5Highlight = null;
+let radialQ4Highlight = null;
 // Helper functions
 function labelText(headerRow, colName) {
   const raw = headerRow[colName];
@@ -80,13 +80,13 @@ function processCSVDataFromDM() {
 
   const columns = {
     Q1: identifyColumns(headers, COLUMN_PATTERNS.Q1),
-    Q2: identifyColumns(headers, COLUMN_PATTERNS.Q2),
-    Q5: identifyColumns(headers, COLUMN_PATTERNS.Q5)
+    Q3: identifyColumns(headers, COLUMN_PATTERNS.Q3),
+    Q4: identifyColumns(headers, COLUMN_PATTERNS.Q4)
   };
 
   // Validate that we have required columns
-  if (!columns.Q1.length || !columns.Q2.length || !columns.Q5.length) {
-    throw new Error("Missing required question columns (Q1, Q2, or Q5)");
+  if (!columns.Q1.length || !columns.Q3.length || !columns.Q4.length) {
+    throw new Error("Missing required question columns (Q1, Q3, or Q4)");
   }
 
   return {
@@ -111,18 +111,18 @@ function syncSelectionFromDM() {
   // Read selection from DM.filter 
   const f = DM.filter || { kind: "reset" };
   if (f.kind === "matrix_cell") {
-    selection = { q1: f.q1, q5: f.q5, rank: f.rank };
+    selection = { q1: f.q1, q4: f.q4, rank: f.rank };
   } else {
     selection = null;
   }
   const radialFilter = DM.getFilterBySource ? DM.getFilterBySource("radial") : null;
 
   if (!radialFilter) {
-    radialQ5Highlight = null;
-  } else if (radialFilter.kind === "q5_ranked") {
-    radialQ5Highlight = radialFilter.col;
-  } else if (radialFilter.kind === "q1x2_rated") {
-    radialQ5Highlight = radialFilter.q5Col;
+    radialQ4Highlight = null;
+  } else if (radialFilter.kind === "q4_ranked") {
+    radialQ4Highlight = radialFilter.col;
+  } else if (radialFilter.kind === "q2_rated") {
+    radialQ4Highlight = radialFilter.q4Col;
   }
 }
 
@@ -140,8 +140,8 @@ function redrawFromDM() {
     labelRows = processedData.labelRow;
     globalRows = DM.baseRows || [];
     Q1_COLS = processedData.columns.Q1;
-    Q2_COLS = processedData.columns.Q2;
-    Q5_COLS = processedData.columns.Q5;
+    Q3_COLS = processedData.columns.Q3;
+    Q4_COLS = processedData.columns.Q4;
 
     // Initial visualization
     initializeVisualization(labelRows, processedData.dataRows);
@@ -162,15 +162,11 @@ function buildMatrix(header, dataRows) {
 
   // Prepare data structures
   const colsX = Q1_COLS.map(col => ({ col, label: labelText(header, col), shortLabel: SHORT_LABELS[col] }));
-  let rowsY = Q5_COLS.map(col => ({ col, label: labelText(header, col), shortLabel: SHORT_LABELS[col] }));
+  let rowsY = Q4_COLS.map(col => ({ col, label: labelText(header, col), shortLabel: SHORT_LABELS[col] }));
 
-  // Swap first two rows to create diagonal alignment (Q5_2 digle aligns with Q1_1 digle, etc.)
-  if (rowsY.length >= 2) {
-    [rowsY[0], rowsY[1]] = [rowsY[1], rowsY[0]];
-  }
 
   // Data aggregation
-  const cellCount = new Map();  // "Q1||Q5" -> {1:count,2:count,3:count}
+  const cellCount = new Map();  // "Q1||Q4" -> {1:count,2:count,3:count}
   const q1Counts = new Map();   // Q1 -> count of Q1 responses for top bars
 
   // Helper to get or create cell count object
@@ -180,10 +176,10 @@ function buildMatrix(header, dataRows) {
   }
 
   // Helper to check if a cell matches the current selection
-  function isSelected(q1, q5, rank) {
+  function isSelected(q1, q4, rank) {
     return selection &&
            selection.q1 === q1 &&
-           selection.q5 === q5 &&
+           selection.q4 === q4 &&
            selection.rank === rank;
   }
 
@@ -217,29 +213,29 @@ function buildMatrix(header, dataRows) {
 
   const totalResp = dataRows.length;
 
-  // Q2 processing
-  const q2Sum = new Map(Q1_COLS.map(q1 => [q1, new Map(Q2_COLS.map(q2 => [q2, 0]))]));
-  const q2N   = new Map(Q1_COLS.map(q1 => [q1, new Map(Q2_COLS.map(q2 => [q2, 0]))]));
+  // Q3 processing
+  const q3Sum = new Map(Q1_COLS.map(q1 => [q1, new Map(Q3_COLS.map(q3 => [q3, 0]))]));
+  const q3N   = new Map(Q1_COLS.map(q1 => [q1, new Map(Q3_COLS.map(q3 => [q3, 0]))]));
 
-  // Q2: convert to score 1..6 or null
-  function q2ToScore(v){
+  // Q3: convert to score 1..6 or null
+  function q3ToScore(v){
     const n = +v;
     return Number.isFinite(n) ? Math.max(1, Math.min(6, n)) : null;
   }
 
-  // Map Q2 means to face features
-  function faceFromQ2Means(meanMap){
+  // Map Q3 means to face features
+  function faceFromQ3Means(meanMap){
     const round16 = x => (x == null ? null : Math.max(1, Math.min(6, Math.round(x))));
 
     return {
-      // Map each Q2 item to one feature (adjust mapping if you want different)
-      faceTone:  round16(meanMap.get("Q2_1")),
-      eyeSize:   round16(meanMap.get("Q2_2")),
-      mouthShape:round16(meanMap.get("Q2_3")),
-      browShape: round16(meanMap.get("Q2_4")),
-      underEye:  round16(meanMap.get("Q2_5")),
-      chin:      round16(meanMap.get("Q2_6")),
-      pimples:   round16(meanMap.get("Q2_7")),
+      // Map each Q3 item to one feature (adjust mapping if you want different)
+      faceTone:  round16(meanMap.get("Q3_1")),
+      eyeSize:   round16(meanMap.get("Q3_2")),
+      mouthShape:round16(meanMap.get("Q3_3")),
+      browShape: round16(meanMap.get("Q3_4")),
+      underEye:  round16(meanMap.get("Q3_5")),
+      chin:      round16(meanMap.get("Q3_6")),
+      pimples:   round16(meanMap.get("Q3_7")),
     };
   }
 
@@ -251,39 +247,39 @@ function buildMatrix(header, dataRows) {
       q1Counts.set(q1, q1Counts.get(q1) + 1);
     });
 
-    // For each received (Q1), accumulate Q2 sums and counts
+    // For each received (Q1), accumulate Q3 sums and counts
     received.forEach(q1 => {
-      const sumMap = q2Sum.get(q1);
-      const nMap   = q2N.get(q1);
+      const sumMap = q3Sum.get(q1);
+      const nMap   = q3N.get(q1);
 
-      for (const q2 of Q2_COLS){
-        const v = q2ToScore(row[q2]);
+      for (const q3 of Q3_COLS){
+        const v = q3ToScore(row[q3]);
         if (v != null){
-          sumMap.set(q2, sumMap.get(q2) + v);
-          nMap.set(q2, nMap.get(q2) + 1);
+          sumMap.set(q3, sumMap.get(q3) + v);
+          nMap.set(q3, nMap.get(q3) + 1);
         }
       }
     });
 
-    // For each received (Q1) and preferred (Q5) pair, count by rank
-    const preferred = Q5_COLS.filter(c => rankValue(row[c]) !== null);
+    // For each received (Q1) and preferred (Q4) pair, count by rank
+    const preferred = Q4_COLS.filter(c => rankValue(row[c]) !== null);
     received.forEach(q1 => {
-      preferred.forEach(q5 => {
-        const r = rankValue(row[q5]);        // 1..3
-        const key = `${q1}||${q5}`;
+      preferred.forEach(q4 => {
+        const r = rankValue(row[q4]);        // 1..3
+        const key = `${q1}||${q4}`;
         getCell(key)[r] += 1;
       });
     });
   });
 
-  // Compute Q2 means per Q1
-  const q2Mean = new Map(
+  // Compute Q3 means per Q1
+  const q3Mean = new Map(
     Q1_COLS.map(q1 => {
-      const sumMap = q2Sum.get(q1);
-      const nMap   = q2N.get(q1);
-      const meanMap = new Map(Q2_COLS.map (q2 => {
-        const n =nMap.get(q2);
-        return [q2, n ? (sumMap.get(q2) / n) : null];
+      const sumMap = q3Sum.get(q1);
+      const nMap   = q3N.get(q1);
+      const meanMap = new Map(Q3_COLS.map (q3 => {
+        const n =nMap.get(q3);
+        return [q3, n ? (sumMap.get(q3) / n) : null];
       }));
       return [q1, meanMap];
     })
@@ -403,10 +399,10 @@ function buildMatrix(header, dataRows) {
     .attr("transform", r => `translate(0,${y(r.col)})`)
     .style("opacity", r => {
       // no radial filter → normal
-      if (!radialQ5Highlight) return 1;
+      if (!radialQ4Highlight) return 1;
 
-      // highlight only the matching Q5 row
-      return r.col === radialQ5Highlight ? 1 : 0.15;
+      // highlight only the matching Q4 row
+      return r.col === radialQ4Highlight ? 1 : 0.15;
     });
   const ranks = [1,2,3];
   const partW = x.bandwidth() / 3;
@@ -429,9 +425,9 @@ function buildMatrix(header, dataRows) {
           v: c[rk],
           total,
           q1: d.xCol.col,
-          q5: d.yRow.col,
+          q4: d.yRow.col,
           q1Label: d.xCol.label,
-          q5Label: d.yRow.label
+          q4Label: d.yRow.label
         })))
         .join("rect")
         .attr("class", "part")
@@ -440,9 +436,9 @@ function buildMatrix(header, dataRows) {
         .attr("width", partW)
         .attr("height", y.bandwidth())
         .attr("fill", p => p.v ? rankColorScale(p.v) : "transparent")
-        .attr("stroke", p => isSelected(p.q1, p.q5, p.r) ? "#ff0" : "#000")
-        .attr("stroke-width", p => isSelected(p.q1, p.q5, p.r) ? (width * 0.003) : (width * 0.00075))
-        .attr("filter", p => isSelected(p.q1, p.q5, p.r) ? `drop-shadow(0 0 ${width * 0.003}px #000)` : "none")
+        .attr("stroke", p => isSelected(p.q1, p.q4, p.r) ? "#ff0" : "#000")
+        .attr("stroke-width", p => isSelected(p.q1, p.q4, p.r) ? (width * 0.003) : (width * 0.00075))
+        .attr("filter", p => isSelected(p.q1, p.q4, p.r) ? `drop-shadow(0 0 ${width * 0.003}px #000)` : "none")
         .style("pointer-events", "all")
         .style("cursor", "pointer")
         .on("click", (event, p) => {
@@ -454,12 +450,12 @@ function buildMatrix(header, dataRows) {
             const SRC = "matrix";
             const active = DM.getFilterBySource(SRC);
 
-            const nextFilter = { kind: "matrix_cell", q1: p.q1, q5: p.q5, rank: p.r };
+            const nextFilter = { kind: "matrix_cell", q1: p.q1, q4: p.q4, rank: p.r };
 
             const isSame =
               active?.kind === "matrix_cell" &&
               active?.q1 === nextFilter.q1 &&
-              active?.q5 === nextFilter.q5 &&
+              active?.q4 === nextFilter.q4 &&
               (active?.rank ?? null) === (nextFilter.rank ?? null);
 
             if (isSame) {
@@ -714,8 +710,8 @@ function buildMatrix(header, dataRows) {
   }
 
   colsX.forEach(c => {
-    const meanMap = q2Mean.get(c.col);
-    const face = faceFromQ2Means(meanMap);
+    const meanMap = q3Mean.get(c.col);
+    const face = faceFromQ3Means(meanMap);
 
     const cx = x(c.col) + x.bandwidth()/2;
 
@@ -723,25 +719,25 @@ function buildMatrix(header, dataRows) {
       .attr("transform", `translate(${cx},${emojiY+15})`)
       .style("cursor", "default")
       .on("mouseover", (event) => {
-        const Q2_FEATURE_MAP = {
-          Q2_1: "Face tone",
-          Q2_2: "Eye size",
-          Q2_3: "Mouth shape",
-          Q2_4: "Brow shape",
-          Q2_5: "Under-eye",
-          Q2_6: "Chin",
-          Q2_7: "Pimples",
+        const Q3_FEATURE_MAP = {
+          Q3_1: "E1 - Face tone",
+          Q3_2: "E2 - Eye size",
+          Q3_3: "E3 - Mouth shape",
+          Q3_4: "E4 - Brow shape",
+          Q3_5: "E5 - Under-eye",
+          Q3_6: "E6 - Chin",
+          Q3_7: "E7 - Pimples",
         };
         const f2 = v => (v == null ? "null" : v.toFixed(2));
         const r16 = v => (v == null ? "null" : Math.max(1, Math.min(6, Math.round(v))));
-        const q2Html = Q2_COLS.map(q2 => {
-          const feat  = Q2_FEATURE_MAP[q2] || q2;
-          const mean  = meanMap.get(q2);
+        const q3Html = Q3_COLS.map(q3 => {
+          const feat  = Q3_FEATURE_MAP[q3] || q3;
+          const mean  = meanMap.get(q3);
           return `${feat}: ${f2(mean)} <span style="opacity:.7">[${r16(mean)}]</span>`;
         }).join("<br/>");
         showTooltip(
           `<strong>${c.label}</strong><br/>
-           ${q2Html}`,
+           ${q3Html}`,
           event
         );
       })
@@ -760,23 +756,23 @@ function buildMatrix(header, dataRows) {
 
   xAxisTitle.append("tspan")
     .attr("x", w / 2)
-    .text("X-axis: Ways in which information on cybersecurity was received in the past (Q1)");
+    .text("X-axis: Q1");
 
   xAxisTitle.append("tspan")
     .attr("x", w / 2)
     .attr("dy", "1.2em")
-    .text("Emojis show the feedback on the experience (Q2).");
+    .text("Emojis show the feedback on the experience (Q3).");
 
   // changed here for the lengend alignment
-  // Q2 Legend (mapping questions to face features)
-  const Q2_FEATURE_MAP = {
-    Q2_1: "Face tone",
-    Q2_2: "Eye size",
-    Q2_3: "Mouth shape",
-    Q2_4: "Brow shape",
-    Q2_5: "Under-eye",
-    Q2_6: "Chin",
-    Q2_7: "Pimples",
+  // Q3 Legend (mapping questions to face features)
+  const Q3_FEATURE_MAP = {
+    Q3_1: "E1 - Face tone",
+    Q3_2: "E2 - Eye size",
+    Q3_3: "E3 - Mouth shape",
+    Q3_4: "E4 - Brow shape",
+    Q3_5: "E5 - Under-eye",
+    Q3_6: "E6 - Chin",
+    Q3_7: "E7 - Pimples",
   };
 
   const legendStartY = emojiY  * 1.12
@@ -792,14 +788,14 @@ function buildMatrix(header, dataRows) {
     .text("Mapping of feedback with emoji features:");
 
   // legend items as strings
-  const legendItems = Q2_COLS.map(q2 => {
-    const label = labelText(labelRows, q2);
-    const feature = Q2_FEATURE_MAP[q2] || q2;
+  const legendItems = Q3_COLS.map(q3 => {
+    const label = labelText(labelRows, q3);
+    const feature = Q3_FEATURE_MAP[q3] || q3;
     return `${label} = ${feature}`;
   });
 
   // wrap items across available width
-  const gLegend = svg.append("g").attr("class", "q2-legend");
+  const gLegend = svg.append("g").attr("class", "e-legend");
 
   let xCursor = 0;
   let yCursor = legendStartY*1.02;
@@ -850,7 +846,7 @@ function buildMatrix(header, dataRows) {
     .attr("text-anchor", "middle")
     .attr("class", "axis-title")
     .attr("font-size", `${width * 0.025}px`)
-    .text("Y-axis: Preferred ways to receive information on Cybersecurity (Q5).");
+    .text("Y-axis: Q4");
 
   // Adjust viewBox to fit all content
   const bbox = svg.node().getBBox();

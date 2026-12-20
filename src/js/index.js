@@ -99,14 +99,14 @@ function renderActiveFilters() {
     chips.push({ k: "Gender", v: joinValues(DM.demographic.genders) });
   }
 
-  // victim (you are storing it as dem8 in DM.demographic)
-  if (DM.demographic?.dem8?.length) {
-    chips.push({ k: "Victim", v: joinValues(DM.demographic.dem8) });
+  // victim (you are storing it as dem3 in DM.demographic)
+  if (DM.demographic?.dem3?.length) {
+    chips.push({ k: "Victim", v: joinValues(DM.demographic.dem3) });
   }
 
   // profession
-  if (DM.demographic?.dem6se?.length) {
-    chips.push({ k: "Profession", v: joinValues(DM.demographic.dem6se) });
+  if (DM.demographic?.dem2?.length) {
+    chips.push({ k: "Profession", v: joinValues(DM.demographic.dem2) });
   }
 
   // show empty state

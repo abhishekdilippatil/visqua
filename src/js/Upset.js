@@ -21,24 +21,25 @@ const OTHER_FREE_TEXT_COLUMN = "Q1_13_FA";
 
 const Q1_COLUMNS = [
   "Q1_1", "Q1_2", "Q1_3", "Q1_4", "Q1_5",
-  "Q1_6", "Q1_7", "Q1_8", "Q1_9",
-  "Q1_10", "Q1_11", "Q1_12",
+  "Q1_7", "Q1_8", "Q1_9", "Q1_10",
+  "Q1_11", "Q1_12", "Q1_13",
   OTHER_FREE_TEXT_COLUMN
 ];
 
 const Q1_SHORT_LABELS = {
-  Q1_1: "digile",
-  Q1_2: "phyle",
-  Q1_3: "email",
-  Q1_4: "selfd",
-  Q1_5: "dbook",
-  Q1_7: "games",
-  Q1_8: "simul",
-  Q1_9: "dtips",
-  Q1_10: "broch",
-  Q1_11: "ptips",
-  Q1_12: "pcast",
-  [OTHER_FREE_TEXT_COLUMN]: "other"
+  Q1_1: "C1",
+  Q1_2: "C2",
+  Q1_3: "C3",
+  Q1_4: "C4",
+  Q1_5: "C5",
+  Q1_7: "C6",
+  Q1_8: "C7",
+  Q1_9: "C8",
+  Q1_10: "C9",
+  Q1_11: "C10",
+  Q1_12: "C11",
+  Q1_13: "Other",
+  [OTHER_FREE_TEXT_COLUMN]: "Other (free text)"
 };
 
 const tooltip = d3.select("#tooltip");
@@ -63,11 +64,9 @@ function isSelectedSet(row, columnName) {
   return isYes(row[columnName]);
 }
 
-// Q5_1 and Q5_2 map to swapped Q1 columns in the survey.
-function mapQ5ToQ1(q5Column) {
-  if (q5Column === "Q5_1") return "Q1_2";
-  if (q5Column === "Q5_2") return "Q1_1";
-  return q5Column.replace("Q5_", "Q1_");
+// Q4 categories map directly to the same Q1 category columns.
+function mapQ4ToQ1(q4Column) {
+  return q4Column.replace("Q4_", "Q1_");
 }
 
 // Create the bottom pan slider once and reuse it.
@@ -193,13 +192,13 @@ function renderQ1UpSet(dataRows, topN) {
   const availableColumns = Object.keys(dataRows[0] || {});
   let usedColumns = Q1_COLUMNS.filter(columnName => availableColumns.includes(columnName));
 
-  // If the radial chart has an active Q5 filter, show only intersections that
+  // If the radial chart has an active Q4 filter, show only intersections that
   // contain the mapped Q1 column.
   const radialFilter = DM.getFilterBySource ? DM.getFilterBySource("radial") : null;
   let activeQ1Column = null;
 
-  if (radialFilter && radialFilter.kind === "q5_ranked" && radialFilter.col) {
-    activeQ1Column = mapQ5ToQ1(radialFilter.col);
+  if (radialFilter && radialFilter.kind === "q4_ranked" && radialFilter.col) {
+    activeQ1Column = mapQ4ToQ1(radialFilter.col);
   }
 
   if (activeQ1Column && !usedColumns.includes(activeQ1Column)) {
