@@ -37,16 +37,16 @@ An interactive data visualization dashboard for exploring cybersecurity informat
 
 The dashboard was designed and developed against a real survey dataset:
 
-- **Survey on cybersecurity education and awareness**
 - Jönköping University, Sweden — Kävrestad, Fallatah et al. (2023)
 - 2,252 respondents from Sweden
-- Questions include multiple-choice, Likert-scale ratings, rankings, and free text
+- The data contains multiple-choice, rating, ranking, and free-text columns
 
 > **Demo data notice.** The original dataset was used for the university
 > project, but it is owned by its authors / Jönköping University and is **not**
 > redistributed in this repository. The dashboard here ships a **synthetic
 > demo dataset** at `src/data/Cleaned_data_trimmed.csv`. It has the same schema
-> as the real data but contains **no real respondents or responses**. See
+> as the real data but contains **no real respondents or responses**. 
+> Also the dashboard is modified to not disclose the questions.  See
 > [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md) for details.
 
 To run the dashboard on the real data, obtain it from the original authors
@@ -58,7 +58,7 @@ public repository.
 ## Overview
 
 
-This dashboard presents survey insights on cybersecurity information behaviors across four key dimensions: the channels people have historically used to receive cybersecurity information (Q1), their satisfaction with those channels (Q2), their preferred channels going forward (Q5), and the time they're willing to invest in getting and staying informed (Q9). The four chart types are fully linked in a coordinated view, with demographic filters for flexible data exploration.
+This dashboard presents survey insights across five question groups, `Q1`–`Q5`. The four chart types are fully linked in a coordinated view, with demographic filters for flexible data exploration.
 
 
 ---
@@ -88,10 +88,10 @@ visqua/
 │   ├── js/
 │   │   ├── index.js        # App bootstrap, modal & filter chip logic
 │   │   ├── DataManager.js  # Central state & filter engine
-│   │   ├── Matrix.js       # Received vs. Preferred matrix chart
-│   │   ├── Linechart.js    # 
-│   │   ├── Upset.js        # UpSet plot for Q1 combinations
-│   │   ├── Trellis.js      # Trellis lollipop chart (Q5 × Q9)
+│   │   ├── Matrix.js       # Linked matrix chart (Q1, Q3, Q4)
+│   │   ├── Linechart.js    # Linked bar chart (Q2, Q4)
+│   │   ├── Upset.js        # UpSet plot (Q1)
+│   │   ├── Trellis.js      # Trellis chart (Q4, Q5)
 │   │   └── Filters.js      # Demographic filter bar charts
 ├── bs-config.json          # lite-server configuration
 ├── package.json
@@ -137,10 +137,10 @@ Click the **Filters** button in the top-right corner to open the filter panel. Y
 
 | Filter        | Column   | Type          |
 |---------------|----------|---------------|
-| Age group     | DEM2     | Single select |
+| Age group     | DEM1     | Single select |
 | Gender        | Gender   | Multi-select  |
-| Victim status | DEM8     | Multi-select  |
-| Profession    | DEM6_SE  | Multi-select  |
+| Victim status | DEM3     | Multi-select  |
+| Profession    | DEM2     | Multi-select  |
 
 - **Remove filters** (in the modal header) – clears only demographic filters
 - **Remove filters** (in the page header) – clears all filters, including chart selections
@@ -158,33 +158,33 @@ Active filters are displayed as chips between the page title and the buttons.
 
 ## Charts & Interactions
 
-### Matrix (Received × Preferred)
-Shows the relationship between how respondents received cybersecurity information (x-axis) and how they prefer to receive it (y-axis). Each cell is split into 3 vertical sections representing preference rank 1, 2, and 3, colored by count intensity.
+### Matrix
+A linked matrix view using `Q1`, `Q3`, and `Q4`. Each cell is split into three vertical sections colored by count intensity.
 
-- Emoji faces below the x-axis visualize average feedback scores per channel
-- Top bars show the overall count per channel
+- Emoji faces below the x-axis visualize average `Q3` scores for `E1`–`E7`
+- Top bars show the overall count per category
 - Click a cell section to filter by that combination
 
 ### Nested Bar Charts
-This visualization illustrates the relationship between respondents' preferred media for receiving cybersecurity information (bottom bars) and their reported appreciation levels for that information (top stacked bars).
+A linked bar view using `Q2` and `Q4`.
 
-- Stacked bar above shows the appreciation level of each media, and categorized into three levels: Low (ratings 1-2), medium (ratings 3-4), and high (ratings 5-6)
-- The lower bar chart indicates the frequency of media selected as a top preference (Rank 1–3) by respondents.
-- Click the bottom bar to highlight the appreciation of each media. Hovering into the stacked bar chart above will show information of the percentage each appreciation levels
+- Upper bars show `Q2` score bands: Low (1–2), Medium (3–4), High (5–6)
+- Lower bars show `Q4` counts for ranks 1–3
+- Click the lower bar to highlight the upper bars; hover over the upper bars to see percentages
 
 ### UpSet Plot
-Shows the most frequent combinations of which sets of channels a respondent was exposed to.
+An UpSet view of `Q1` combinations.
 
 - Use the radio buttons to switch between Top 20 / 40 / 80 / 100 / All combinations
 - For "All", a scroll slider appears to pan through the full chart
-- Click a combination column to filter all other charts to those respondents
+- Click a combination column to filter all other charts to the matching rows
 
 ### Trellis of Lollipops
-Small multiples: one panel per desired weekly time investment, each showing preference counts as lollipop charts with three ranks colored separately.
+Small multiples based on `Q5`, each showing `Q4` counts as lollipop charts with three ranks colored separately.
 
 - Click a rank label in the legend to mute/unmute that rank across all panels
 - Click a lollipop stem or head to reorder the x-axis by that rank within all panels simultaneously
-- Click a panel's time-category label to filter all charts to that duration people are willing to spent
+- Click a panel label to filter all charts to that value
 
 ---
 
@@ -199,17 +199,19 @@ survey data is not distributed with this repository.
 
 Key column families:
 
-| Prefix    | Meaning                                                             |
-|-----------|---------------------------------------------------------------------|
-| `Q1_*`    | Ways cybersecurity information was received (Yes/No)                |
-| `Q1x2_*`  | Rating of how much the respondent appreciated each channel (Likert) |
-| `Q2_*`    | Feedback on the experience (1–6 scale, used for emoji faces)        |
-| `Q5_*`    | Preferred channels (ranked 1–3)                                     |
-| `Q9`      | Desired weekly time investment                                      |
-| `DEM2`    | Age group                                                           |
-| `Gender`  | Gender                                                              |
-| `DEM8`    | Victim status                                                       |
-| `DEM6_SE` | Profession                                                          |
+| Column    | Notes                                  |
+|-----------|----------------------------------------|
+| `Q1_*`    | Value columns (Yes/No)                 |
+| `Q2_*`    | Value columns (Likert)                 |
+| `Q3_*`    | Coded `E1`–`E7` (1–6 scale, for emojis)|
+| `Q4_*`    | Value columns (ranked 1–3)             |
+| `Q5`      | Value column (time invested)           |
+| `DEM1`    | Age group                              |
+| `Gender`  | Gender                                 |
+| `DEM3`    | Victim status                          |
+| `DEM2`    | Profession                             |
+
+Category codes such as `C1`–`C12` and `E1`–`E7` are defined in the CSV label row.
 
 ---
 
@@ -221,7 +223,7 @@ responses, this repository includes a **synthetic** dataset at
 
 - Included directly in the repository as a static sample file (~2,600 synthetic responses).
 - Same columns and value domains as the dashboard expects, so no code changes are needed.
-- Varied demographics, channel combinations, ratings and preferences.
+- Varied demographics and values across all column families.
 - Contains **no real respondents, answers, or personal data**.
 - Clearly marked as synthetic on the dashboard itself.
 
@@ -264,6 +266,7 @@ User interaction
 - D3.js is loaded via CDN (`https://cdn.jsdelivr.net/npm/d3@7/+esm`) as an ES module – no local bundler needed
 - The development server is `lite-server` with live reload
 - Browser storage is not used; all state is held in `DataManager.js` for the session
+- Chart filter kinds follow the current `Q`-numbered column names
 
 ---
 
