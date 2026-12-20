@@ -49,9 +49,8 @@ The dashboard was designed and developed against a real survey dataset:
 > Also the dashboard is modified to not disclose the questions.  See
 > [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md) for details.
 
-To run the dashboard on the real data, obtain it from the original authors
-under their terms, place it at the same path locally, and do not commit it to a
-public repository.
+To run the real dashboard on the real data, obtain it from the original authors
+under their terms.
 
 ---
 
