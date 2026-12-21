@@ -17,7 +17,6 @@ An interactive data visualization dashboard for exploring cybersecurity informat
 ## Table of Contents
 
 - [Dataset](#dataset)
-- [Demo Data](#demo-data)
 - [Overview](#overview)
 - [Features](#features)
 - [Core Application Structure](#core-application-structure)
@@ -211,27 +210,6 @@ Key column families:
 | `DEM2`    | Profession                             |
 
 Category codes such as `C1`–`C12` and `E1`–`E7` are defined in the CSV label row.
-
----
-
-## Demo Data
-
-To make the project publicly viewable without exposing the original survey
-responses, this repository includes a **synthetic** dataset at
-`src/data/Cleaned_data_trimmed.csv`:
-
-- Included directly in the repository as a static sample file (~2,600 synthetic responses).
-- Same columns and value domains as the dashboard expects, so no code changes are needed.
-- Varied demographics and values across all column families.
-- Contains **no real respondents, answers, or personal data**.
-- Clearly marked as synthetic on the dashboard itself.
-
-You can edit or extend this file freely for demonstration purposes.
-
-The original dataset is **not** part of this repository (see
-[`DATA_PROVENANCE.md`](DATA_PROVENANCE.md)). To use the real data locally,
-obtain it from the original authors and place it at the same path — but do not
-commit it to a public repository.
 
 ---
 
