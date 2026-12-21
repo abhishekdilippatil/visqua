@@ -35,18 +35,6 @@ the same as the original so that no application code changes are required.
 - Contains no real respondents, no real answers and no derived personal data.
 - Clearly labelled as synthetic on the dashboard itself.
 
-## Using the real dataset locally
-
-The dashboard reads a CSV whose **first row is the column header** and whose
-**second row is a human-readable label row** (used for tooltips), followed by
-the responses. To use the original data locally, place it at:
-
-```
-src/data/Cleaned_data_trimmed.csv
-```
-
-and make sure it is not committed (see `.gitignore`).
-
 ## Trademarks / attribution
 
 The dashboard cites the dataset authors in the README. No endorsement by
