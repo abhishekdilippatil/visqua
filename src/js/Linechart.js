@@ -229,8 +229,9 @@ const seen = new Set();
 
 export function buildParallelTopRight(header, dataRows) {
   const container = document.getElementById("chart-radialSets");
-  if (!container || !dataRows.length) return;
+  if (!container) return;
   d3.select(container).selectAll("svg").remove();
+  if (!dataRows.length) return;
 
   const vW = 1000;
   const vH = 600;

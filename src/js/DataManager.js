@@ -283,7 +283,7 @@ export const DM = {
     // ------------------------------------------------------------------------
     if (this.demographic?.ageGroup) {
       const chosen = String(this.demographic.ageGroup).trim();
-      rows = rows.filter(r => String(r["DEM2"] ?? "").trim() === chosen);
+      rows = rows.filter(r => String(r["DEM1"] ?? "").trim() === chosen);
     }
 
     if (this.demographic?.genders?.length) {
